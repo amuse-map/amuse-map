@@ -56,6 +56,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR
 .plz circle{fill:#ffd60a}.plz text{fill:#222;font-weight:700;text-anchor:middle;dominant-baseline:central}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 44px 12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none}.sheet .nm{font-size:20px;margin:2px 0 6px}.sheet .ex{font-size:16px}.sheet .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}@media(max-width:900px){.sheet.on{display:block}}
 .tip{position:absolute;pointer-events:none;background:#111c2b;color:#fff;font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:3}
 .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
 .legend span{display:flex;gap:6px;align-items:center}
@@ -67,6 +68,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR
       <svg id="map" role="img" aria-label="상가 배치도"></svg>
       <div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button><button id="zr" aria-label="처음 크기로" style="font-size:14px">⟲</button></div>
       <div class="tip" id="tip"></div>
+      <div class="sheet pick" id="sheet"></div>
     </div>
     <div class="legend">
       <span><i class="sw" style="background:var(--occ)"></i>입점</span>
@@ -186,6 +188,7 @@ function show(fl,n){
   if(u.note) h+=`<div class="note">${esc(u.note)}</div>`;
   if(!u.p) h+=`<div class="note">안내도에 위치가 표시되지 않은 호실이에요.</div>`;
   $('pick').innerHTML=h;
+  const sh=$('sheet');sh.innerHTML=h+'<button class="x" id="shx" aria-label="닫기">×</button>';sh.classList.add('on');$('shx').onclick=e=>{e.stopPropagation();sh.classList.remove('on')};
   if(fl!==cur){cur=fl;tabs();draw();}
   mark(n);
 }
@@ -216,14 +219,14 @@ svg.addEventListener('pointermove',e=>{
   const t=drag||pinch?null:document.elementFromPoint(e.clientX,e.clientY);if(t&&t.classList&&t.classList.contains('u')&&e.pointerType==='mouse'){const u=find(cur,+t.dataset.n),r=box.getBoundingClientRect();
     tip.textContent=[code(cur,u.n),py(u),u.t||'공실'].filter(Boolean).join(' · ');tip.style.display='block';tip.style.left=Math.min(e.clientX-r.left+12,r.width-180)+'px';tip.style.top=(e.clientY-r.top+14)+'px'}
   else tip.style.display='none'});
-function up(e){P.delete(e.pointerId);if(P.size<2)pinch=null;
-  if(P.size===0){svg.classList.remove('drag');if(!moved&&downT&&downT.classList&&downT.classList.contains('u'))show(cur,+downT.dataset.n);drag=null;downT=null}}
+function up(e){const canc=e.type==='pointercancel';P.delete(e.pointerId);if(P.size<2)pinch=null;
+  if(P.size===0){svg.classList.remove('drag');if(!canc&&!moved&&downT&&downT.classList&&downT.classList.contains('u'))show(cur,+downT.dataset.n);drag=null;downT=null}}
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('pointerleave',()=>tip.style.display='none');
 $('zi').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1/1.4,r.left+r.width/2,r.top+r.height/2)};
 $('zo').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1.4,r.left+r.width/2,r.top+r.height/2)};
 $('zr').onclick=()=>{vb=base.slice();setVB()};
-$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.fl;tabs();draw();try{localStorage.setItem('amz-fl',cur)}catch(_){}};
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.fl;$('sheet').classList.remove('on');tabs();draw();try{localStorage.setItem('amz-fl',cur)}catch(_){}};
 $('filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;applyFilter()};
 $('q').oninput=search;
 $('res').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.fl,+b.dataset.n)};
