@@ -57,6 +57,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
 .sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 44px 12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none}.sheet .nm{font-size:20px;margin:2px 0 6px}.sheet .ex{font-size:16px}.sheet .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}@media(max-width:900px){.sheet.on{display:block}}
+.wm{position:absolute;inset:0;pointer-events:none;z-index:2;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='190'><g transform='rotate(-24 150 95)' fill='%231F3A5F' fill-opacity='.18' font-family='sans-serif' font-weight='800'><text x='10' y='90' font-size='19'>광교중흥 디테일 부동산</text><text x='10' y='114' font-size='15'>031-213-8999</text></g></svg>");background-size:300px 190px}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#1F3A5F;color:#fff;text-decoration:none;font-size:15px;line-height:1.35}.cta b{font-size:16px}.cta span.go{background:#fff;color:#1F3A5F;border-radius:999px;padding:8px 14px;font-weight:900;white-space:nowrap}
+.sheet .cta{margin-top:8px;padding:8px 12px;font-size:13px}
 .tip{position:absolute;pointer-events:none;background:#111c2b;color:#fff;font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:3}
 .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
 .legend span{display:flex;gap:6px;align-items:center}
@@ -67,9 +70,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR
     <div class="mapbox" id="box">
       <svg id="map" role="img" aria-label="상가 배치도"></svg>
       <div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button><button id="zr" aria-label="처음 크기로" style="font-size:14px">⟲</button></div>
+      <div class="wm"></div>
       <div class="tip" id="tip"></div>
       <div class="sheet pick" id="sheet"></div>
     </div>
+    <a class="cta" href="tel:0312138999"><div><b>광교중흥 디테일 부동산</b><br>어뮤즈스퀘어 임차·매매 문의 031-213-8999</div><span class="go">전화하기</span></a>
     <div class="legend">
       <span><i class="sw" style="background:var(--occ)"></i>입점</span>
       <span><i class="sw" style="background:var(--vac);border-color:#8d99aa"></i>공실</span>
@@ -188,7 +193,7 @@ function show(fl,n){
   if(u.note) h+=`<div class="note">${esc(u.note)}</div>`;
   if(!u.p) h+=`<div class="note">안내도에 위치가 표시되지 않은 호실이에요.</div>`;
   $('pick').innerHTML=h;
-  const sh=$('sheet');sh.innerHTML=h+'<button class="x" id="shx" aria-label="닫기">×</button>';sh.classList.add('on');$('shx').onclick=e=>{e.stopPropagation();sh.classList.remove('on')};
+  const sh=$('sheet');sh.innerHTML=h+'<a class="cta" href="tel:0312138999"><div>광교중흥 디테일 부동산 031-213-8999</div><span class="go">문의</span></a><button class="x" id="shx" aria-label="닫기">×</button>';sh.classList.add('on');$('shx').onclick=e=>{e.stopPropagation();sh.classList.remove('on')};
   if(fl!==cur){cur=fl;tabs();draw();}
   mark(n);
 }
